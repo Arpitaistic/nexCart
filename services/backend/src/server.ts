@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import { connectDB } from './config/db';
 import { connectRedis } from './config/redis';
 import authRoutes from './routes/auth.routes';
+import productRoutes from './routes/product.routes';
+import categoryRoutes from './routes/category.routes';
 
 dotenv.config();
 
@@ -15,6 +17,8 @@ app.use(cors());
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/categories', categoryRoutes);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: 'NexCart Backend' });

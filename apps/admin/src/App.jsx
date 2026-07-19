@@ -1,32 +1,45 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { ThemeProvider, CssBaseline } from '@mui/material';
-import { lightTheme, darkTheme } from '@nexcart/ui';
-import { Box, Typography, Button } from '@mui/material';
+import { darkTheme } from '@nexcart/ui';
+import { Box, Typography, Button, AppBar, Toolbar } from '@mui/material';
 import Login from './pages/auth/Login';
+import ProductsList from './pages/products/ProductsList';
+import CategoriesList from './pages/categories/CategoriesList';
 
-// Placeholder Pages
 const AdminHome = () => (
-  <Box sx={{ p: 4, backgroundColor: 'background.paper', minHeight: '100vh' }}>
-    <Typography variant="h1" color="secondary">NexCart Admin</Typography>
-    <Typography variant="body1" sx={{ mt: 2 }}>Admin Dashboard placeholder.</Typography>
-    <Button variant="contained" color="secondary" sx={{ mt: 4 }}>Manage Products</Button>
+  <Box sx={{ p: 4 }}>
+    <Typography variant="h4">Admin Dashboard</Typography>
+    <Box sx={{ display: 'flex', gap: 2, mt: 4 }}>
+      <Button component={Link} to="/products" variant="contained">Manage Products</Button>
+      <Button component={Link} to="/categories" variant="outlined">Manage Categories</Button>
+    </Box>
   </Box>
 );
 
-const App = () => {
+function App() {
   return (
-    <ThemeProvider theme={lightTheme}>
+    <ThemeProvider theme={darkTheme}>
       <CssBaseline />
       <Router>
+        <AppBar position="static" color="primary">
+          <Toolbar>
+            <Typography variant="h6" sx={{ flexGrow: 1 }}>NexCart Admin</Typography>
+            <Button color="inherit" component={Link} to="/">Dashboard</Button>
+            <Button color="inherit" component={Link} to="/products">Products</Button>
+            <Button color="inherit" component={Link} to="/categories">Categories</Button>
+            <Button color="inherit" component={Link} to="/auth/login">Logout</Button>
+          </Toolbar>
+        </AppBar>
         <Routes>
           <Route path="/" element={<AdminHome />} />
-          <Route path="/products" element={<div>Products Management</div>} />
+          <Route path="/products" element={<ProductsList />} />
+          <Route path="/categories" element={<CategoriesList />} />
           <Route path="/auth/login" element={<Login />} />
         </Routes>
       </Router>
     </ThemeProvider>
   );
-};
+}
 
 export default App;

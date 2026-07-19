@@ -5,6 +5,9 @@ import { lightTheme, darkTheme } from '@nexcart/ui';
 import { Box, Typography, Button } from '@mui/material';
 import Login from './pages/auth/Login';
 import Signup from './pages/auth/Signup';
+import Shop from './pages/shop/Shop';
+import ProductDetails from './pages/shop/ProductDetails';
+import Navbar from './components/navbar/Navbar';
 
 // Placeholder Pages
 const Home = () => (
@@ -21,9 +24,11 @@ const App = () => {
     <ThemeProvider theme={lightTheme}>
       <CssBaseline />
       <Router>
+        <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/shop" element={<div>Shop Page</div>} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/product/:id" element={<ProductDetails />} />
           <Route path="/auth/login" element={<Login />} />
           <Route path="/auth/signup" element={<Signup />} />
           <Route path="/dashboard" element={<div>User Dashboard</div>} />
