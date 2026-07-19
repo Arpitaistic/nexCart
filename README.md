@@ -1,16 +1,49 @@
-# React + Vite
+# NexCart
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+NexCart is a modern e-commerce web application designed to provide a seamless shopping experience for users, while offering powerful administrative tools for managing products, categories, and analytics.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **User Authentication**: Secure sign-up, login, and password recovery.
+- **Product Catalog**: Browse and search products by categories.
+- **Shopping Cart**: Add, update, and remove items from the cart.
+- **Checkout Process**: Streamlined checkout for completing orders.
+- **Order History**: View past orders and track their status.
+- **Admin Dashboard**: Manage products, categories, and view analytics.
+- **Responsive Design**: Optimized for all device sizes (mobile, tablet, desktop).
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend**: React, Vite
+- **State Management**: Redux Toolkit
+- **Routing**: React Router
+- **Styling**: Modern CSS/CSS-in-JS (configured via theme)
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Prerequisites
+
+- Node.js (v18 or higher)
+- npm or yarn
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+## Development Workflow
+
+- We follow a feature-branch workflow.
+- Branch off `main` for major modules or features.
+- Commit messages follow conventional formats for clarity.
+
+## License
+
+This project is licensed under the MIT License.
