@@ -3,6 +3,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { lightTheme, darkTheme } from '@nexcart/ui';
 import { Box, Typography, Button } from '@mui/material';
+import Login from './pages/auth/Login';
+import Signup from './pages/auth/Signup';
 
 // Placeholder Pages
 const Home = () => (
@@ -22,7 +24,8 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/shop" element={<div>Shop Page</div>} />
-          <Route path="/auth/login" element={<div>Login Page</div>} />
+          <Route path="/auth/login" element={<Login />} />
+          <Route path="/auth/signup" element={<Signup />} />
           <Route path="/dashboard" element={<div>User Dashboard</div>} />
         </Routes>
       </Router>
