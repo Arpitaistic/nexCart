@@ -4,20 +4,12 @@ import { ThemeProvider, CssBaseline } from '@mui/material';
 import { darkTheme } from '@nexcart/ui';
 import { Box, Typography, Button, AppBar, Toolbar } from '@mui/material';
 import Login from './pages/auth/Login';
+import Dashboard from './pages/dashboard/Dashboard';
 import ProductsList from './pages/products/ProductsList';
 import CategoriesList from './pages/categories/CategoriesList';
 import OrdersList from './pages/orders/OrdersList';
 
-const AdminHome = () => (
-  <Box sx={{ p: 4 }}>
-    <Typography variant="h4">Admin Dashboard</Typography>
-    <Box sx={{ display: 'flex', gap: 2, mt: 4 }}>
-      <Button component={Link} to="/products" variant="contained">Manage Products</Button>
-      <Button component={Link} to="/categories" variant="outlined">Manage Categories</Button>
-      <Button component={Link} to="/orders" variant="outlined" color="secondary">Manage Orders</Button>
-    </Box>
-  </Box>
-);
+
 
 function App() {
   return (
@@ -35,7 +27,7 @@ function App() {
           </Toolbar>
         </AppBar>
         <Routes>
-          <Route path="/" element={<AdminHome />} />
+          <Route path="/" element={<Dashboard />} />
           <Route path="/products" element={<ProductsList />} />
           <Route path="/categories" element={<CategoriesList />} />
           <Route path="/orders" element={<OrdersList />} />

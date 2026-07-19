@@ -16,6 +16,9 @@ const checkoutSchema = z.object({
   state: z.string().min(1, 'State is required'),
   postalCode: z.string().min(1, 'Postal Code is required'),
   country: z.string().min(1, 'Country is required'),
+  cardNumber: z.string().regex(/^\d{16}$/, 'Card number must be 16 digits'),
+  expiry: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Invalid expiry (MM/YY)'),
+  cvc: z.string().regex(/^\d{3,4}$/, 'Invalid CVC'),
 });
 
 const Checkout = () => {
@@ -43,8 +46,16 @@ const Checkout = () => {
         quantity: item.quantity,
         price: item.price
       })),
-      shippingAddress: data,
-      paymentMethod: 'COD', // Simulated payment for now
+      shippingAddress: {
+        fullName: data.fullName,
+        addressLine1: data.addressLine1,
+        addressLine2: data.addressLine2,
+        city: data.city,
+        state: data.state,
+        postalCode: data.postalCode,
+        country: data.country
+      },
+      paymentMethod: 'Credit Card', // Simulated success
       totalAmount,
     };
     dispatch(createOrder(orderData));
@@ -93,13 +104,28 @@ const Checkout = () => {
                   <TextField fullWidth label="Country" {...register('country')} error={!!errors.country} helperText={errors.country?.message} />
                 </Grid>
                 
+                <Grid item xs={12} sx={{ mt: 2 }}>
+                  <Typography variant="h6" mb={2}>Payment Details</Typography>
+                  <Grid container spacing={2}>
+                    <Grid item xs={12}>
+                      <TextField fullWidth label="Card Number (16 Digits)" {...register('cardNumber')} error={!!errors.cardNumber} helperText={errors.cardNumber?.message || "Use any 16 digits for testing"} />
+                    </Grid>
+                    <Grid item xs={6}>
+                      <TextField fullWidth label="Expiry (MM/YY)" {...register('expiry')} error={!!errors.expiry} helperText={errors.expiry?.message} />
+                    </Grid>
+                    <Grid item xs={6}>
+                      <TextField fullWidth label="CVC" {...register('cvc')} error={!!errors.cvc} helperText={errors.cvc?.message} />
+                    </Grid>
+                  </Grid>
+                </Grid>
+
                 {error && (
                   <Grid item xs={12}>
                     <Typography color="error">{error}</Typography>
                   </Grid>
                 )}
 
-                <Grid item xs={12} sx={{ mt: 2 }}>
+                <Grid item xs={12} sx={{ mt: 3 }}>
                   <Button 
                     type="submit" 
                     variant="contained" 
@@ -108,7 +134,7 @@ const Checkout = () => {
                     size="large"
                     disabled={status === 'loading'}
                   >
-                    {status === 'loading' ? <CircularProgress size={24} /> : 'Place Order (Cash on Delivery)'}
+                    {status === 'loading' ? <CircularProgress size={24} /> : `Pay $${totalAmount.toFixed(2)} securely`}
                   </Button>
                 </Grid>
               </Grid>
