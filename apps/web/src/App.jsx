@@ -1,0 +1,33 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { ThemeProvider, CssBaseline } from '@mui/material';
+import { lightTheme, darkTheme } from '@nexcart/ui';
+import { Box, Typography, Button } from '@mui/material';
+
+// Placeholder Pages
+const Home = () => (
+  <Box sx={{ p: 4 }}>
+    <Typography variant="h1" color="primary">NexCart</Typography>
+    <Typography variant="body1" sx={{ mt: 2 }}>Welcome to the AI Powered Smart Cart Optimization Engine (Web App).</Typography>
+    <Button variant="contained" sx={{ mt: 4 }}>Start Shopping</Button>
+  </Box>
+);
+
+const App = () => {
+  // Hardcoding light theme for now. Phase 2 will implement system/user preference switching.
+  return (
+    <ThemeProvider theme={lightTheme}>
+      <CssBaseline />
+      <Router>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/shop" element={<div>Shop Page</div>} />
+          <Route path="/auth/login" element={<div>Login Page</div>} />
+          <Route path="/dashboard" element={<div>User Dashboard</div>} />
+        </Routes>
+      </Router>
+    </ThemeProvider>
+  );
+};
+
+export default App;
