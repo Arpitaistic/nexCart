@@ -2,9 +2,11 @@ import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Drawer, Box, Typography, IconButton, Divider, Button, List, ListItem, ListItemText, ListItemAvatar, Avatar } from '@mui/material';
 import { removeFromCart, clearCart } from '../../store/cartSlice';
+import { useNavigate } from 'react-router-dom';
 
 const CartDrawer = ({ open, onClose }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { items, totalAmount } = useSelector((state) => state.cart);
 
   return (
@@ -53,7 +55,17 @@ const CartDrawer = ({ open, onClose }) => {
               ${totalAmount.toFixed(2)}
             </Typography>
           </Box>
-          <Button fullWidth variant="contained" color="primary" size="large" sx={{ mb: 2 }}>
+          <Button 
+            fullWidth 
+            variant="contained" 
+            color="primary" 
+            size="large" 
+            sx={{ mb: 2 }}
+            onClick={() => {
+              onClose();
+              navigate('/checkout');
+            }}
+          >
             Checkout
           </Button>
           <Button fullWidth variant="text" color="inherit" onClick={() => dispatch(clearCart())}>

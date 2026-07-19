@@ -7,6 +7,8 @@ import Login from './pages/auth/Login';
 import Signup from './pages/auth/Signup';
 import Shop from './pages/shop/Shop';
 import ProductDetails from './pages/shop/ProductDetails';
+import Checkout from './pages/checkout/Checkout';
+import OrderSuccess from './pages/checkout/OrderSuccess';
 import Navbar from './components/navbar/Navbar';
 
 // Placeholder Pages
@@ -31,6 +33,8 @@ const App = () => {
           <Route path="/product/:id" element={<ProductDetails />} />
           <Route path="/auth/login" element={<Login />} />
           <Route path="/auth/signup" element={<Signup />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/order-success" element={<OrderSuccess />} />
           <Route path="/dashboard" element={<div>User Dashboard</div>} />
         </Routes>
       </Router>
