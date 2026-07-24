@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/navbar/Navbar';
 import { HeroSection } from './components/hero/HeroSection';
 import { ProductCard } from './components/product/ProductCard';
@@ -12,7 +12,7 @@ import { UserDashboard } from './pages/UserDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { PRODUCTS, CATEGORIES, MOCK_RECIPES } from './data/mockData';
 import { Product } from '@nexcart/types';
-import { Sparkles, ShieldCheck, Truck, Leaf, Heart, ArrowRight } from 'lucide-react';
+import { Sparkles, ShieldCheck, Truck, Leaf, Heart, ArrowRight, Clock, Zap, Tag, Flame } from 'lucide-react';
 import { useCartStore } from './store/useCartStore';
 
 export function App() {
@@ -25,6 +25,20 @@ export function App() {
   const [isLiveTrackerOpen, setIsLiveTrackerOpen] = useState(false);
 
   const { setAiModalOpen, setGamificationOpen } = useCartStore();
+
+  // Flash Sale Real-Time Ticking Countdown Timer
+  const [flashSeconds, setFlashSeconds] = useState(8076); // 02h 14m 36s
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setFlashSeconds((prev) => (prev > 0 ? prev - 1 : 8000));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const flashHours = Math.floor(flashSeconds / 3600);
+  const flashMins = Math.floor((flashSeconds % 3600) / 60);
+  const flashSecs = flashSeconds % 60;
+  const formattedFlashTimer = `${flashHours.toString().padStart(2, '0')}h : ${flashMins.toString().padStart(2, '0')}m : ${flashSecs.toString().padStart(2, '0')}s`;
 
   // Filter products by category & search query
   const filteredProducts = PRODUCTS.filter((product) => {
@@ -39,7 +53,7 @@ export function App() {
   });
 
   return (
-    <div className="min-h-screen bg-[#0d0f17] text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
+    <div className="min-h-screen bg-[#f6f8f7] text-slate-900 selection:bg-[#00b862] selection:text-white">
       
       {/* Route Views: Admin vs Dashboard vs Shop */}
       {currentView === 'admin' ? (
@@ -70,45 +84,63 @@ export function App() {
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-white font-heading">
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-heading">
                     Explore Departments
                   </h2>
-                  <p className="text-xs text-slate-400">Pesticide-free organic vegetables, dairy & artisanal bread</p>
+                  <p className="text-xs text-slate-500 font-semibold">Pesticide-free organic vegetables, dairy & artisanal sourdough</p>
                 </div>
                 {selectedCategory !== null && (
                   <button
                     onClick={() => setSelectedCategory(null)}
-                    className="text-xs text-emerald-400 font-bold hover:underline cursor-pointer"
+                    className="text-xs text-[#00b862] font-black hover:underline cursor-pointer"
                   >
                     Reset Filter ×
                   </button>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
                 {CATEGORIES.map((cat) => (
                   <div
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`group p-3.5 rounded-3xl border transition-all cursor-pointer flex flex-col justify-between space-y-2 ${
+                    className={`group p-4 rounded-3xl border transition-all cursor-pointer flex flex-col justify-between space-y-2 ${
                       selectedCategory === cat.id
-                        ? 'bg-gradient-to-b from-emerald-950 to-slate-900 border-emerald-500 shadow-emerald-glow'
-                        : 'bg-slate-900/80 border-slate-800/80 hover:border-slate-700 hover:bg-slate-800/80'
+                        ? 'bg-[#00b862]/10 border-[#00b862] shadow-blinkit-btn'
+                        : 'bg-white border-slate-200/80 hover:border-[#00b862]/60 hover:shadow-premium-card'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-2xl">{cat.icon}</span>
-                      <span className="text-[10px] text-slate-500 font-mono">{cat.itemCount} Items</span>
+                      <span className="text-3xl">{cat.icon}</span>
+                      <span className="text-[10px] text-slate-400 font-bold font-mono">{cat.itemCount} Items</span>
                     </div>
 
                     <div>
-                      <h3 className="text-xs font-bold text-slate-200 group-hover:text-emerald-400 transition-colors">
+                      <h3 className="text-xs font-extrabold text-slate-900 group-hover:text-[#00b862] transition-colors">
                         {cat.name}
                       </h3>
-                      <p className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">{cat.description}</p>
+                      <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5 font-medium">{cat.description}</p>
                     </div>
                   </div>
                 ))}
+              </div>
+            </section>
+
+            {/* Real-time Flash Sale Countdown Bar */}
+            <section className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-3xl p-4 text-slate-950 font-black flex flex-col sm:flex-row items-center justify-between gap-4 shadow-amber-glow">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center font-black">
+                  <Flame className="w-6 h-6 fill-amber-400" />
+                </div>
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-slate-900 font-extrabold">⚡ TODAY'S REAL-TIME FLASH SALE</div>
+                  <div className="text-base text-slate-950 font-extrabold">Flat 25% OFF Organic Hydroponic Greens & A2 Cow Milk</div>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2 bg-slate-950 text-white px-4 py-2 rounded-2xl font-mono text-xs font-extrabold shadow-md">
+                <Clock className="w-4 h-4 text-amber-400 animate-pulse" />
+                <span>Ends in: {formattedFlashTimer}</span>
               </div>
             </section>
 
@@ -116,28 +148,28 @@ export function App() {
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-white font-heading flex items-center space-x-2">
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-heading flex items-center space-x-2">
                     <span>
                       {selectedCategory
                         ? CATEGORIES.find((c) => c.id === selectedCategory)?.name
                         : '🔥 Trending 10-Minute Grocery Picks'}
                     </span>
-                    <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                    <span className="text-xs bg-[#00b862]/10 text-[#00b862] px-2.5 py-0.5 rounded-full border border-[#00b862]/20 font-bold">
                       {filteredProducts.length} Products
                     </span>
                   </h2>
-                  <p className="text-xs text-slate-400">Guaranteed farm fresh within 2 hours of harvesting</p>
+                  <p className="text-xs text-slate-500 font-semibold">Guaranteed farm fresh within 2 hours of harvesting</p>
                 </div>
               </div>
 
               {filteredProducts.length === 0 ? (
-                <div className="text-center py-16 bg-slate-900/50 rounded-3xl border border-slate-800 space-y-3">
+                <div className="text-center py-16 bg-white rounded-3xl border border-slate-200 space-y-3 shadow-sm">
                   <div className="text-3xl">🔍</div>
-                  <h3 className="text-base font-bold text-slate-200">No matching products found</h3>
-                  <p className="text-xs text-slate-400">Try searching for "spinach", "milk", or "sourdough"</p>
+                  <h3 className="text-base font-bold text-slate-900">No matching products found</h3>
+                  <p className="text-xs text-slate-500">Try searching for "spinach", "milk", or "sourdough"</p>
                   <button
                     onClick={() => { setSearchQuery(''); setSelectedCategory(null); }}
-                    className="px-4 py-2 bg-emerald-500 text-slate-950 font-bold text-xs rounded-xl cursor-pointer"
+                    className="px-4 py-2 bg-[#00b862] text-white font-black text-xs rounded-xl cursor-pointer"
                   >
                     Clear Search Filters
                   </button>
@@ -155,86 +187,81 @@ export function App() {
               )}
             </section>
 
-            {/* Section 3: AI Recipe Generator Banner */}
-            <section className="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-teal-950/80 rounded-3xl p-6 sm:p-8 border border-emerald-500/40 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 shadow-organic-lg">
-              <div className="space-y-3 max-w-xl">
-                <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/40">
+            {/* Instamart Style Marketing Banner */}
+            <section className="relative rounded-3xl overflow-hidden shadow-premium-hover border border-slate-200 bg-white grid grid-cols-1 md:grid-cols-12 items-center">
+              <div className="md:col-span-7 p-6 sm:p-8 space-y-4">
+                <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#00b862]/10 text-[#00b862] text-xs font-black border border-[#00b862]/30">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>NexBot Meal Planner & Recipe Cart</span>
+                  <span>Series-A Startup Special</span>
                 </div>
 
-                <h3 className="text-2xl font-black text-white font-heading">
-                  Cook Café-Style Meals with 1-Click Recipe Carts
+                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading leading-tight">
+                  Supercharge Your Weekly Grocery Budget with NexCart AI
                 </h3>
 
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Select recipes like <em>"Superfood Power Spinach Salad"</em> and our AI engine automatically populates exact ingredient quantities in your Smart Cart.
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+                  Our signature 1-Click AI Optimizer automatically substitutes over-priced brand items with farm-fresh organic alternatives, saving an average of ₹180 per order while boosting your Health Score!
                 </p>
 
-                <button
-                  onClick={() => setAiModalOpen(true)}
-                  className="px-5 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-black text-xs shadow-emerald-glow hover:scale-105 transition-all flex items-center space-x-2 cursor-pointer"
-                >
-                  <span>Open Recipe Assistant</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="pt-2 flex items-center space-x-4">
+                  <button
+                    onClick={() => setAiModalOpen(true)}
+                    className="px-6 py-3.5 rounded-2xl bg-[#00b862] hover:bg-[#00a356] text-white font-black text-xs shadow-blinkit-btn hover:scale-105 transition-all flex items-center space-x-2 cursor-pointer"
+                  >
+                    <span>Try 1-Click AI Optimizer</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
-              <div className="w-full md:w-72 bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3 shrink-0">
-                <div className="text-xs font-bold text-amber-300">👨‍🍳 Featured Recipe of the Day</div>
-                <div className="flex items-center space-x-3">
-                  <img
-                    src={MOCK_RECIPES[0].imageUrl}
-                    alt={MOCK_RECIPES[0].title}
-                    className="w-14 h-14 rounded-xl object-cover"
-                  />
-                  <div>
-                    <h4 className="text-xs font-bold text-white line-clamp-1">{MOCK_RECIPES[0].title}</h4>
-                    <p className="text-[10px] text-slate-400">⏱️ {MOCK_RECIPES[0].prepTimeMinutes} Mins • 4 Ingredients</p>
-                  </div>
-                </div>
+              <div className="md:col-span-5 relative h-64 md:h-full bg-slate-100 min-h-[240px]">
+                <img
+                  src="/instamart_promo_banner.jpg"
+                  alt="Instamart Style Promo Banner"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </section>
 
           </main>
 
           {/* Footer */}
-          <footer className="border-t border-slate-800/80 bg-slate-950 pt-12 pb-8 mt-16 text-slate-400 text-xs">
+          <footer className="border-t border-slate-200 bg-white pt-12 pb-8 mt-16 text-slate-600 text-xs">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
               <div className="space-y-3">
-                <div className="font-extrabold text-2xl text-emerald-400 font-heading">NexCart</div>
-                <p className="text-slate-400 leading-relaxed">
-                  Shopping Smarter, Delivered Faster. Next-generation AI grocery commerce inspired by Series-A startup standards.
+                <div className="font-black text-2xl text-[#00b862] font-heading">NexCart</div>
+                <p className="text-slate-500 leading-relaxed font-medium">
+                  Shopping Smarter, Delivered Faster. Next-generation AI grocery commerce inspired by Blinkit × BigBasket × Amazon Fresh.
                 </p>
               </div>
 
               <div>
-                <h4 className="font-bold text-white mb-3">Departments</h4>
-                <ul className="space-y-2">
-                  <li><a href="#" onClick={() => setSelectedCategory('fresh-produce')} className="hover:text-emerald-400">Farm Fresh Produce</a></li>
-                  <li><a href="#" onClick={() => setSelectedCategory('dairy-breakfast')} className="hover:text-emerald-400">A2 Dairy & Breakfast</a></li>
-                  <li><a href="#" onClick={() => setSelectedCategory('organic-farm')} className="hover:text-emerald-400">Organic Superfoods</a></li>
+                <h4 className="font-extrabold text-slate-900 mb-3 uppercase tracking-wider">Departments</h4>
+                <ul className="space-y-2 font-medium">
+                  <li><a href="#" onClick={() => setSelectedCategory('fresh-produce')} className="hover:text-[#00b862]">Farm Fresh Produce</a></li>
+                  <li><a href="#" onClick={() => setSelectedCategory('dairy-breakfast')} className="hover:text-[#00b862]">A2 Dairy & Breakfast</a></li>
+                  <li><a href="#" onClick={() => setSelectedCategory('organic-farm')} className="hover:text-[#00b862]">Organic Superfoods</a></li>
                 </ul>
               </div>
 
               <div>
-                <h4 className="font-bold text-white mb-3">AI Platform</h4>
-                <ul className="space-y-2">
-                  <li><button onClick={() => setAiModalOpen(true)} className="hover:text-amber-400">NexBot Shopping Copilot</button></li>
-                  <li><button onClick={() => setGamificationOpen(true)} className="hover:text-amber-400">Spin & Win Rewards</button></li>
-                  <li><button onClick={() => setCurrentView('admin')} className="hover:text-emerald-400">Admin Telemetry Radar</button></li>
+                <h4 className="font-extrabold text-slate-900 mb-3 uppercase tracking-wider">AI Platform</h4>
+                <ul className="space-y-2 font-medium">
+                  <li><button onClick={() => setAiModalOpen(true)} className="hover:text-amber-600">NexBot Shopping Copilot</button></li>
+                  <li><button onClick={() => setGamificationOpen(true)} className="hover:text-amber-600">Spin & Win Rewards</button></li>
+                  <li><button onClick={() => setCurrentView('admin')} className="hover:text-[#00b862]">Admin Telemetry Radar</button></li>
                 </ul>
               </div>
 
               <div>
-                <h4 className="font-bold text-white mb-3">10-Minute Express Guarantee</h4>
-                <p className="text-slate-400 leading-relaxed">
+                <h4 className="font-extrabold text-slate-900 mb-3 uppercase tracking-wider">10-Minute Express Guarantee</h4>
+                <p className="text-slate-500 leading-relaxed font-medium">
                   Darkstores located across Indiranagar, Koramangala, Bellandur & HSR Layout, Bengaluru.
                 </p>
               </div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-slate-900 text-center text-slate-500 text-[11px]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-slate-100 text-center text-slate-400 text-[11px] font-semibold">
               © 2026 NexCart Inc. All Rights Reserved. Built with Next.js 15, React 19, TypeScript & Tailwind CSS.
             </div>
           </footer>
