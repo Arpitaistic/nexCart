@@ -3,11 +3,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, ArrowRight, ShieldCheck, Leaf, Clock, Award, Zap, Tag } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 
-interface HeroSectionProps {
-  onSearchQuery: (query: string) => void;
-}
-
-export const HeroSection: React.FC<HeroSectionProps> = ({ onSearchQuery }) => {
+export const HeroSection = ({ onSearchQuery }) => {
   const { setAiModalOpen, setCartOpen } = useCartStore();
 
   // Real-time ticking ETA clock
@@ -24,7 +20,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearchQuery }) => {
   const secs = secondsETA % 60;
   const formattedETA = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 
-  const handleChipClick = (query: string) => {
+  const handleChipClick = (query) => {
     onSearchQuery(query);
   };
 

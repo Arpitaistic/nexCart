@@ -16,15 +16,7 @@ import { motion } from 'framer-motion';
 import { useCartStore } from '../../store/useCartStore';
 import { CATEGORIES } from '../../data/mockData';
 
-interface NavbarProps {
-  onSearchChange: (query: string) => void;
-  selectedCategory: string | null;
-  onSelectCategory: (categoryId: string | null) => void;
-  onOpenAdmin: () => void;
-  onOpenDashboard: () => void;
-}
-
-export const Navbar: React.FC<NavbarProps> = ({
+export const Navbar = ({
   onSearchChange,
   selectedCategory,
   onSelectCategory,
@@ -38,7 +30,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const totalCartCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
-  const handleSearchInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSearchInput = (e) => {
     setSearchQuery(e.target.value);
     onSearchChange(e.target.value);
   };

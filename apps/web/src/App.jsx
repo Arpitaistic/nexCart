@@ -11,21 +11,20 @@ import { CheckoutModal } from './components/checkout/CheckoutModal';
 import { UserDashboard } from './pages/UserDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { PRODUCTS, CATEGORIES, MOCK_RECIPES } from './data/mockData';
-import { Product } from '@nexcart/types';
 import { Sparkles, ArrowRight, Clock, Zap, Tag, Flame, RefreshCw, BookOpen, ShieldCheck, Utensils } from 'lucide-react';
 import { useCartStore } from './store/useCartStore';
 import { apiService } from './services/api';
 
 export function App() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
   
-  const [currentView, setCurrentView] = useState<'shop' | 'dashboard' | 'admin'>('shop');
+  const [currentView, setCurrentView] = useState('shop');
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isLiveTrackerOpen, setIsLiveTrackerOpen] = useState(false);
 
-  const [productsList, setProductsList] = useState<Product[]>(PRODUCTS);
+  const [productsList, setProductsList] = useState(PRODUCTS);
   const [isLoadingApi, setIsLoadingApi] = useState(false);
 
   const { setAiModalOpen, setGamificationOpen } = useCartStore();

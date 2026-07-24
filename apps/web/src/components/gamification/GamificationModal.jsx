@@ -1,37 +1,43 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Gift, X, Sparkles, Trophy, Flame, CheckCircle2 } from 'lucide-react';
+import { Gift, X, Award, CheckCircle2, Sparkles } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 import { triggerConfetti } from '../../utils/confetti';
 
-export const GamificationModal: React.FC = () => {
+export const GamificationModal = () => {
   const { isGamificationOpen, setGamificationOpen } = useCartStore();
-  const [spinning, setSpinning] = useState(false);
-  const [wonPrize, setWonPrize] = useState<string | null>(null);
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [wonPrize, setWonPrize] = useState(null);
+  const [rotationAngle, setRotationAngle] = useState(0);
 
   if (!isGamificationOpen) return null;
 
+  const prizes = [
+    'Flat ₹100 OFF',
+    'Free Delivery for 1 Month',
+    '20% Cashback in Wallet',
+    'Free Hydroponic Spinach Pack',
+    'Flat ₹50 OFF',
+    '100 Loyalty Reward Points'
+  ];
+
   const handleSpinWheel = () => {
-    if (spinning) return;
-    setSpinning(true);
-    setWonPrize(null);
+    if (isSpinning) return;
+    setIsSpinning(true);
+
+    const prizeIdx = Math.floor(Math.random() * prizes.length);
+    const targetDegrees = 360 * 5 + prizeIdx * (360 / prizes.length);
+    setRotationAngle(targetDegrees);
 
     setTimeout(() => {
-      setSpinning(false);
-      const prizes = [
-        '🎟️ FLAT ₹150 OFF (Code: NEXAI150)',
-        '🥦 FREE Organic Hydroponic Spinach',
-        '⚡ FREE 10-Minute Express Delivery for 1 Month',
-        '⭐ 500 NexVIP Reward Points'
-      ];
-      const selected = prizes[Math.floor(Math.random() * prizes.length)];
-      setWonPrize(selected);
+      setIsSpinning(false);
+      setWonPrize(prizes[prizeIdx]);
       triggerConfetti({
         particleCount: 100,
-        spread: 90,
+        spread: 80,
         origin: { y: 0.5 }
       });
-    }, 2000);
+    }, 4000);
   };
 
   return (
@@ -43,66 +49,66 @@ export const GamificationModal: React.FC = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => setGamificationOpen(false)}
-          className="absolute inset-0 bg-slate-950/85 backdrop-blur-md"
+          className="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
         />
 
         <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.9, opacity: 0 }}
-          className="relative w-full max-w-md bg-[#0d0f17] border border-amber-500/40 rounded-3xl p-6 shadow-2xl z-10 text-center space-y-5"
+          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.9, opacity: 0, y: 20 }}
+          className="relative w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl z-10 p-6 space-y-6 text-slate-100 text-center"
         >
           <button
             onClick={() => setGamificationOpen(false)}
-            className="absolute top-4 right-4 p-1.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="absolute top-4 right-4 p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="w-14 h-14 rounded-3xl bg-gradient-to-tr from-amber-500 to-orange-400 text-slate-950 flex items-center justify-center mx-auto shadow-amber-glow">
-            <Gift className="w-7 h-7 font-black" />
+          <div className="space-y-1">
+            <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black border border-amber-500/40">
+              <Gift className="w-3.5 h-3.5" />
+              <span>SPIN & WIN DAILY REWARDS</span>
+            </div>
+            <h3 className="text-xl font-black text-white font-heading">Spin the NexWheel!</h3>
+            <p className="text-xs text-slate-400 font-semibold">Every spin wins guaranteed grocery discounts & wallet cash</p>
           </div>
 
-          <div>
-            <h3 className="text-xl font-black text-white font-heading">
-              NexCart Spin & Win Rewards
-            </h3>
-            <p className="text-xs text-amber-200/80 mt-1">
-              Spin the daily AI wheel to win instant grocery discounts & free express delivery!
-            </p>
-          </div>
+          {/* Spin Wheel Canvas Render */}
+          <div className="relative w-64 h-64 mx-auto flex items-center justify-center">
+            {/* Pointer */}
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[20px] border-t-amber-400 filter drop-shadow-md" />
 
-          {/* Wheel Graphic */}
-          <div className="relative w-48 h-48 mx-auto flex items-center justify-center">
             <motion.div
-              animate={{ rotate: spinning ? 1440 : 0 }}
-              transition={{ duration: 2, ease: 'easeOut' }}
-              className="w-full h-full rounded-full border-4 border-amber-400 bg-gradient-to-tr from-emerald-600 via-amber-500 to-teal-500 flex items-center justify-center shadow-lg overflow-hidden"
+              animate={{ rotate: rotationAngle }}
+              transition={{ duration: 4, ease: [0.15, 0.9, 0.3, 1] }}
+              className="w-full h-full rounded-full border-4 border-amber-400 bg-slate-950 shadow-amber-glow flex items-center justify-center overflow-hidden relative"
             >
-              <div className="text-center font-black text-slate-950 text-xs px-4">
-                {spinning ? 'SPINNING...' : '🎯 TAP SPIN'}
+              <div className="absolute inset-0 bg-gradient-to-tr from-emerald-600 via-teal-700 to-amber-600 opacity-80" />
+              <div className="text-xs font-black text-white z-10 space-y-1 p-4">
+                <div>🎁 SPIN FOR PRIZE 🎁</div>
               </div>
             </motion.div>
           </div>
 
+          {/* Won Prize Result */}
           {wonPrize && (
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="bg-emerald-950/90 border border-emerald-500/50 p-3 rounded-2xl text-emerald-200 text-xs font-bold space-y-1 shadow-emerald-glow"
+              className="p-3 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 rounded-2xl text-xs font-black space-y-0.5"
             >
-              <div className="text-amber-300">🎉 CONGRATULATIONS!</div>
-              <div>{wonPrize}</div>
+              <div className="text-[10px] uppercase text-emerald-400 tracking-wider">🎉 CONGRATULATIONS! YOU WON</div>
+              <div className="text-sm font-black text-white">{wonPrize}</div>
             </motion.div>
           )}
 
           <button
             onClick={handleSpinWheel}
-            disabled={spinning}
-            className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black text-sm shadow-amber-glow hover:scale-102 transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+            disabled={isSpinning}
+            className="w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm shadow-amber-glow hover:scale-105 transition-all cursor-pointer disabled:opacity-50"
           >
-            <Sparkles className="w-4 h-4" />
-            <span>{spinning ? 'Spinning Wheel...' : 'Spin Daily Rewards Wheel'}</span>
+            {isSpinning ? 'Spinning Wheel...' : '⚡ Spin Wheel Now'}
           </button>
         </motion.div>
       </div>

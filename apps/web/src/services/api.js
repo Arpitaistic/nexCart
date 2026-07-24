@@ -13,9 +13,9 @@ const apiClient = axios.create({
 
 export const apiService = {
   // Fetch products with search & category filters
-  async getProducts(category?: string | null, search?: string) {
+  async getProducts(category, search) {
     try {
-      const params: any = {};
+      const params = {};
       if (category) params.category = category;
       if (search) params.q = search;
       
@@ -25,13 +25,12 @@ export const apiService = {
       }
       return PRODUCTS;
     } catch (error) {
-      // Fallback
       return PRODUCTS;
     }
   },
 
   // RAG Chatbot query call
-  async sendRagChatQuery(query: string) {
+  async sendRagChatQuery(query) {
     try {
       const res = await apiClient.post('/ai/rag-chat', { query });
       return res.data;
@@ -45,7 +44,7 @@ export const apiService = {
   },
 
   // Smart Cart Optimization call
-  async optimizeCart(items: any[]) {
+  async optimizeCart(items) {
     try {
       const res = await apiClient.post('/cart/optimize', { items });
       return res.data;
@@ -66,7 +65,7 @@ export const apiService = {
   },
 
   // Real-Time Delivery Tracking call
-  async getDeliveryTracking(orderId: string = 'NEX-89021') {
+  async getDeliveryTracking(orderId = 'NEX-89021') {
     try {
       const res = await apiClient.get(`/delivery/tracking/${orderId}`);
       return res.data;
