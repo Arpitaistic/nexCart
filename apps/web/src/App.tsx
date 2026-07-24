@@ -12,8 +12,9 @@ import { UserDashboard } from './pages/UserDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { PRODUCTS, CATEGORIES, MOCK_RECIPES } from './data/mockData';
 import { Product } from '@nexcart/types';
-import { Sparkles, ShieldCheck, Truck, Leaf, Heart, ArrowRight, Clock, Zap, Tag, Flame } from 'lucide-react';
+import { Sparkles, ArrowRight, Clock, Zap, Tag, Flame, RefreshCw } from 'lucide-react';
 import { useCartStore } from './store/useCartStore';
+import { apiService } from './services/api';
 
 export function App() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -24,10 +25,33 @@ export function App() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isLiveTrackerOpen, setIsLiveTrackerOpen] = useState(false);
 
+  const [productsList, setProductsList] = useState<Product[]>(PRODUCTS);
+  const [isLoadingApi, setIsLoadingApi] = useState(false);
+
   const { setAiModalOpen, setGamificationOpen } = useCartStore();
 
+  // REAL API FETCH: Query backend API on category or search change
+  useEffect(() => {
+    let isMounted = true;
+    setIsLoadingApi(true);
+
+    apiService.getProducts(selectedCategory, searchQuery)
+      .then((data) => {
+        if (isMounted && data) {
+          setProductsList(data);
+        }
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingApi(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedCategory, searchQuery]);
+
   // Flash Sale Real-Time Ticking Countdown Timer
-  const [flashSeconds, setFlashSeconds] = useState(8076); // 02h 14m 36s
+  const [flashSeconds, setFlashSeconds] = useState(8076);
   useEffect(() => {
     const timer = setInterval(() => {
       setFlashSeconds((prev) => (prev > 0 ? prev - 1 : 8000));
@@ -39,18 +63,6 @@ export function App() {
   const flashMins = Math.floor((flashSeconds % 3600) / 60);
   const flashSecs = flashSeconds % 60;
   const formattedFlashTimer = `${flashHours.toString().padStart(2, '0')}h : ${flashMins.toString().padStart(2, '0')}m : ${flashSecs.toString().padStart(2, '0')}s`;
-
-  // Filter products by category & search query
-  const filteredProducts = PRODUCTS.filter((product) => {
-    const matchesCategory = selectedCategory ? product.categoryId === selectedCategory : true;
-    const matchesSearch = searchQuery
-      ? product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.brand.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (product.recipeTags && product.recipeTags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase())))
-      : true;
-    return matchesCategory && matchesSearch;
-  });
 
   return (
     <div className="min-h-screen bg-[#f6f8f7] text-slate-900 selection:bg-[#00b862] selection:text-white">
@@ -144,7 +156,7 @@ export function App() {
               </div>
             </section>
 
-            {/* Section 2: Products Catalog Grid */}
+            {/* Section 2: Products Catalog Grid with Real API Data */}
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -155,14 +167,21 @@ export function App() {
                         : '🔥 Trending 10-Minute Grocery Picks'}
                     </span>
                     <span className="text-xs bg-[#00b862]/10 text-[#00b862] px-2.5 py-0.5 rounded-full border border-[#00b862]/20 font-bold">
-                      {filteredProducts.length} Products
+                      {productsList.length} Products
                     </span>
                   </h2>
-                  <p className="text-xs text-slate-500 font-semibold">Guaranteed farm fresh within 2 hours of harvesting</p>
+                  <p className="text-xs text-slate-500 font-semibold">Live inventory connected to Express API server at localhost:5000</p>
                 </div>
+
+                {isLoadingApi && (
+                  <div className="flex items-center space-x-1.5 text-xs text-[#00b862] font-bold animate-pulse">
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Querying Express API...</span>
+                  </div>
+                )}
               </div>
 
-              {filteredProducts.length === 0 ? (
+              {productsList.length === 0 ? (
                 <div className="text-center py-16 bg-white rounded-3xl border border-slate-200 space-y-3 shadow-sm">
                   <div className="text-3xl">🔍</div>
                   <h3 className="text-base font-bold text-slate-900">No matching products found</h3>
@@ -176,7 +195,7 @@ export function App() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-                  {filteredProducts.map((product) => (
+                  {productsList.map((product) => (
                     <ProductCard
                       key={product.id}
                       product={product}
@@ -247,7 +266,7 @@ export function App() {
               <div>
                 <h4 className="font-extrabold text-slate-900 mb-3 uppercase tracking-wider">AI Platform</h4>
                 <ul className="space-y-2 font-medium">
-                  <li><button onClick={() => setAiModalOpen(true)} className="hover:text-amber-600">NexBot Shopping Copilot</button></li>
+                  <li><button onClick={() => setAiModalOpen(true)} className="hover:text-amber-600">NexBot RAG AI Assistant</button></li>
                   <li><button onClick={() => setGamificationOpen(true)} className="hover:text-amber-600">Spin & Win Rewards</button></li>
                   <li><button onClick={() => setCurrentView('admin')} className="hover:text-[#00b862]">Admin Telemetry Radar</button></li>
                 </ul>
