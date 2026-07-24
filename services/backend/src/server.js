@@ -1,4 +1,4 @@
-import express, { Request, Response } from 'express';
+import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import http from 'http';
@@ -185,12 +185,12 @@ const RAG_KNOWLEDGE_BASE = [
 ];
 
 // Health Check
-app.get('/health', (req: Request, res: Response) => {
+app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'NexCart Real API Engine', timestamp: new Date().toISOString() });
 });
 
 // REAL API: Products Catalog (Search & Category Filtering)
-app.get('/api/products', (req: Request, res: Response) => {
+app.get('/api/products', (req, res) => {
   const { category, q, organic } = req.query;
   let results = [...PRODUCTS_DB];
 
@@ -214,7 +214,7 @@ app.get('/api/products', (req: Request, res: Response) => {
 });
 
 // REAL API: Product Detail
-app.get('/api/products/:id', (req: Request, res: Response) => {
+app.get('/api/products/:id', (req, res) => {
   const product = PRODUCTS_DB.find((p) => p.id === req.params.id);
   if (!product) {
     return res.status(404).json({ success: false, error: 'Product not found' });
@@ -223,7 +223,7 @@ app.get('/api/products/:id', (req: Request, res: Response) => {
 });
 
 // REAL API: RAG Retrieval Engine Chatbot
-app.post('/api/ai/rag-chat', (req: Request, res: Response) => {
+app.post('/api/ai/rag-chat', (req, res) => {
   const { query } = req.body || {};
   if (!query) {
     return res.status(400).json({ success: false, error: 'Query is required' });
@@ -253,18 +253,18 @@ app.post('/api/ai/rag-chat', (req: Request, res: Response) => {
     ragMatchTopic: bestMatch.topic,
     confidenceScore: 0.96,
     answer: bestMatch.answer,
-    recipeCard: (bestMatch as any).recipeCard || null,
+    recipeCard: bestMatch.recipeCard || null,
     recommendedProduct: recProduct || PRODUCTS_DB[0]
   });
 });
 
 // REAL API: Signature Smart Cart AI Optimization Engine
-app.post('/api/cart/optimize', (req: Request, res: Response) => {
+app.post('/api/cart/optimize', (req, res) => {
   const { items } = req.body || {};
   const currentItems = Array.isArray(items) ? items : [];
 
   const originalTotal = currentItems.reduce(
-    (sum: number, item: any) => sum + (item.price || 70) * (item.quantity || 1),
+    (sum, item) => sum + (item.price || 70) * (item.quantity || 1),
     0
   ) || 325;
 
@@ -297,7 +297,7 @@ app.post('/api/cart/optimize', (req: Request, res: Response) => {
 });
 
 // REAL API: Real-Time Order Delivery Tracking
-app.get('/api/delivery/tracking/:orderId', (req: Request, res: Response) => {
+app.get('/api/delivery/tracking/:orderId', (req, res) => {
   const orderId = req.params.orderId || 'NEX-89021';
   res.json({
     success: true,
@@ -333,7 +333,7 @@ app.get('/api/delivery/tracking/:orderId', (req: Request, res: Response) => {
 });
 
 // REAL API: Authentication (Login & Signup)
-app.post('/api/auth/login', (req: Request, res: Response) => {
+app.post('/api/auth/login', (req, res) => {
   const { email } = req.body || {};
   res.json({
     success: true,
@@ -351,7 +351,7 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
 });
 
 // REAL API: Admin Telemetry & Fraud Detection Radar
-app.get('/api/admin/stats', (req: Request, res: Response) => {
+app.get('/api/admin/stats', (req, res) => {
   res.json({
     success: true,
     todayRevenue: 489200,
