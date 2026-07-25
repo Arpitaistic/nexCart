@@ -2,6 +2,9 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import pino from 'pino';
+import authRoutes from './modules/auth/auth.routes.js';
+import catalogRoutes from './modules/catalog/catalog.routes.js';
+import ordersRoutes from './modules/orders/orders.routes.js';
 
 const logger = pino();
 const app = express();
@@ -17,6 +20,10 @@ app.use((req, res, next) => {
 });
 
 // Domain modules (routes will be mounted here)
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/catalog', catalogRoutes);
+app.use('/api/v1/orders', ordersRoutes);
+
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
