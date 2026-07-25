@@ -5,6 +5,7 @@ import pino from 'pino';
 import authRoutes from './modules/auth/auth.routes.js';
 import catalogRoutes from './modules/catalog/catalog.routes.js';
 import ordersRoutes from './modules/orders/orders.routes.js';
+import aiRoutes from './modules/ai/ai.routes.js';
 
 const logger = pino();
 const app = express();
@@ -23,6 +24,7 @@ app.use((req, res, next) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/catalog', catalogRoutes);
 app.use('/api/v1/orders', ordersRoutes);
+app.use('/api/v1/ai', aiRoutes);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
