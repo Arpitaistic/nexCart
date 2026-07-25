@@ -2,6 +2,7 @@ import { Inter, Fraunces, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { CartDrawer } from '@/components/cart/CartDrawer';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces' });
@@ -21,6 +22,7 @@ export default function RootLayout({ children }) {
           {children}
         </main>
         <Footer />
+        <CartDrawer />
       </body>
     </html>
   );
