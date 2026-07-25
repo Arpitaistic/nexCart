@@ -1,0 +1,648 @@
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+enum Role {
+  customer
+  seller
+  admin
+  delivery
+}
+
+enum HouseholdRole {
+  owner
+  member
+}
+
+enum SellerStatus {
+  pending
+  approved
+  rejected
+  suspended
+}
+
+enum OrderStatus {
+  pending_payment
+  confirmed
+  packed
+  out_for_delivery
+  delivered
+  cancelled
+  refunded
+}
+
+enum PaymentStatus {
+  pending
+  completed
+  failed
+  refunded
+}
+
+enum WalletTxType {
+  credit
+  debit
+}
+
+enum CouponType {
+  percent
+  flat
+}
+
+enum SubscriptionStatus {
+  active
+  paused
+  cancelled
+}
+
+enum SubscriptionFreq {
+  weekly
+  biweekly
+  monthly
+}
+
+enum PantryLevel {
+  full
+  low
+  out
+}
+
+enum RecipeSource {
+  curated
+  community
+  ai_generated
+}
+
+enum AIChatRole {
+  user
+  assistant
+}
+
+enum LoyaltyTier {
+  sprout
+  bloom
+  orchard
+}
+
+enum ReferralStatus {
+  invited
+  signed_up
+  first_order_completed
+}
+
+enum DeliveryStatus {
+  available
+  busy
+  offline
+}
+
+enum DeliveryOfferStatus {
+  offered
+  accepted
+  rejected
+  expired
+}
+
+enum AdminRole {
+  super_admin
+  ops
+  marketing
+  support
+}
+
+model User {
+  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone               String?            @unique
+  email               String?            @unique
+  password_hash       String?
+  name                String?
+  dietary_preferences Json?
+  role                Role               @default(customer)
+  created_at          DateTime           @default(now())
+  updated_at          DateTime           @updatedAt
+  deleted_at          DateTime?
+
+  addresses          Address[]
+  households_created Household[]
+  household_members  HouseholdMember[]
+  seller_profile     Seller?
+  carts              Cart[]
+  orders             Order[]
+  wallet_ledger      WalletLedger[]
+  coupon_redemptions CouponRedemption[]
+  reviews            Review[]
+  helpful_votes      ReviewHelpfulVote[]
+  wishlists          Wishlist[]
+  subscriptions      Subscription[]
+  recipes_authored   Recipe[]
+  ai_conversations   AIConversation[]
+  loyalty_account    LoyaltyAccount?
+  referral_codes     ReferralCode[]
+  referrals_made     Referral[]          @relation("ReferralsMade")
+  referrals_received Referral[]          @relation("ReferralsReceived")
+  delivery_partner   DeliveryPartner?
+  forum_threads      ForumThread[]
+  forum_replies      ForumReply[]
+  admin_user         AdminUser?
+  audit_logs         AuditLog[]          @relation("ActorLogs")
+}
+
+model Address {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  label      String?
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  pincode    String
+  lat        Float?
+  lng        Float?
+  is_default Boolean   @default(false)
+  created_at DateTime  @default(now())
+  deleted_at DateTime?
+
+  user   User    @relation(fields: [user_id], references: [id])
+  orders Order[]
+}
+
+model Household {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String
+  created_by String   @db.Uuid
+  created_at DateTime @default(now())
+
+  creator       User              @relation(fields: [created_by], references: [id])
+  members       HouseholdMember[]
+  carts         Cart[]
+  pantry_items  PantryItem[]
+  meal_plans    MealPlan[]
+}
+
+model HouseholdMember {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  household_id String        @db.Uuid
+  user_id      String        @db.Uuid
+  role         HouseholdRole @default(member)
+  joined_at    DateTime      @default(now())
+
+  household Household @relation(fields: [household_id], references: [id])
+  user      User      @relation(fields: [user_id], references: [id])
+}
+
+model Category {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parent_id  String?   @db.Uuid
+  name       String
+  slug       String    @unique
+  icon_url   String?
+  sort_order Int       @default(0)
+
+  parent   Category?  @relation("CategoryToCategory", fields: [parent_id], references: [id])
+  children Category[] @relation("CategoryToCategory")
+  products Product[]
+  coupons  Coupon[]
+}
+
+model Seller {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String       @unique @db.Uuid
+  business_name   String
+  status          SellerStatus @default(pending)
+  commission_rate Decimal      @db.Decimal(5, 2)
+  created_at      DateTime     @default(now())
+
+  user       User        @relation(fields: [user_id], references: [id])
+  products   Product[]
+  order_items OrderItem[]
+}
+
+model Product {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seller_id       String    @db.Uuid
+  category_id     String    @db.Uuid
+  name            String
+  slug            String    @unique
+  description     String?
+  brand           String?
+  barcode         String?
+  mrp             Decimal   @db.Decimal(10, 2)
+  price           Decimal   @db.Decimal(10, 2)
+  unit            String
+  pack_size       String
+  images          Json?
+  nutrition       Json?
+  dietary_tags    Json?
+  is_active       Boolean   @default(true)
+  avg_rating      Decimal?  @db.Decimal(3, 2)
+  review_count    Int       @default(0)
+  // embedding vector(1536) unsupported natively by Prisma without raw SQL or Unsupported type
+  // Prisma 5+ supports pgvector via Unsupported("vector(1536)")
+  embedding       Unsupported("vector(1536)")?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+  deleted_at      DateTime?
+
+  seller        Seller         @relation(fields: [seller_id], references: [id])
+  category      Category       @relation(fields: [category_id], references: [id])
+  inventory     Inventory[]
+  cart_items    CartItem[]
+  order_items   OrderItem[]
+  reviews       Review[]
+  wishlists     Wishlist[]
+  subscriptions Subscription[]
+  pantry_items  PantryItem[]
+}
+
+model Inventory {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id            String   @db.Uuid
+  fulfillment_center_id String   @db.Uuid
+  quantity              Int      @default(0)
+  low_stock_threshold   Int      @default(5)
+  updated_at            DateTime @updatedAt
+
+  product            Product           @relation(fields: [product_id], references: [id])
+  fulfillment_center FulfillmentCenter @relation(fields: [fulfillment_center_id], references: [id])
+}
+
+model FulfillmentCenter {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String
+  address           String
+  lat               Float?
+  lng               Float?
+  capacity_per_slot Int      @default(100)
+  operating_hours   Json?
+
+  inventory Inventory[]
+  orders    Order[]
+}
+
+model Cart {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String?   @db.Uuid
+  household_id String?   @db.Uuid
+  session_id   String?
+  coupon_id    String?   @db.Uuid
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+
+  user      User?       @relation(fields: [user_id], references: [id])
+  household Household?  @relation(fields: [household_id], references: [id])
+  coupon    Coupon?     @relation(fields: [coupon_id], references: [id])
+  items     CartItem[]
+}
+
+model CartItem {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cart_id          String   @db.Uuid
+  product_id       String   @db.Uuid
+  quantity         Int      @default(1)
+  added_by_user_id String?  @db.Uuid
+  created_at       DateTime @default(now())
+
+  cart    Cart    @relation(fields: [cart_id], references: [id])
+  product Product @relation(fields: [product_id], references: [id])
+}
+
+model Order {
+  id                  String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id             String       @db.Uuid
+  address_id          String       @db.Uuid
+  fulfillment_center_id String     @db.Uuid
+  status              OrderStatus  @default(pending_payment)
+  subtotal            Decimal      @db.Decimal(10, 2)
+  delivery_fee        Decimal      @db.Decimal(10, 2)
+  discount            Decimal      @db.Decimal(10, 2)
+  tax                 Decimal      @db.Decimal(10, 2)
+  total               Decimal      @db.Decimal(10, 2)
+  payment_id          String?      @unique @db.Uuid
+  delivery_slot_start DateTime?
+  delivery_slot_end   DateTime?
+  delivery_partner_id String?      @db.Uuid
+  idempotency_key     String?      @unique
+  created_at          DateTime     @default(now())
+  updated_at          DateTime     @updatedAt
+
+  user               User                @relation(fields: [user_id], references: [id])
+  address            Address             @relation(fields: [address_id], references: [id])
+  fulfillment_center FulfillmentCenter   @relation(fields: [fulfillment_center_id], references: [id])
+  delivery_partner   DeliveryPartner?    @relation(fields: [delivery_partner_id], references: [id])
+  payment            Payment?            @relation(fields: [payment_id], references: [id])
+  items              OrderItem[]
+  status_history     OrderStatusHistory[]
+  coupon_redemptions CouponRedemption[]
+  reviews            Review[]
+  delivery_offers    DeliveryOffer[]
+}
+
+model OrderItem {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id   String   @db.Uuid
+  product_id String   @db.Uuid
+  seller_id  String   @db.Uuid
+  quantity   Int
+  unit_price Decimal  @db.Decimal(10, 2)
+  created_at DateTime @default(now())
+
+  order   Order   @relation(fields: [order_id], references: [id])
+  product Product @relation(fields: [product_id], references: [id])
+  seller  Seller  @relation(fields: [seller_id], references: [id])
+}
+
+model OrderStatusHistory {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id   String      @db.Uuid
+  status     OrderStatus
+  changed_at DateTime    @default(now())
+  changed_by String?     @db.Uuid
+
+  order Order @relation(fields: [order_id], references: [id])
+}
+
+model Payment {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider            String
+  provider_payment_id String?
+  amount              Decimal       @db.Decimal(10, 2)
+  status              PaymentStatus @default(pending)
+  method              String?
+  created_at          DateTime      @default(now())
+
+  order Order?
+}
+
+model WalletLedger {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String       @db.Uuid
+  type         WalletTxType
+  amount       Decimal      @db.Decimal(10, 2)
+  reason       String?
+  reference_id String?
+  created_at   DateTime     @default(now())
+
+  user User @relation(fields: [user_id], references: [id])
+}
+
+model Coupon {
+  id                   String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                 String      @unique
+  type                 CouponType
+  value                Decimal     @db.Decimal(10, 2)
+  min_cart_value       Decimal     @db.Decimal(10, 2)
+  category_restriction String?     @db.Uuid
+  usage_limit_per_user Int         @default(1)
+  valid_from           DateTime
+  valid_to             DateTime
+  is_active            Boolean     @default(true)
+
+  category    Category?          @relation(fields: [category_restriction], references: [id])
+  carts       Cart[]
+  redemptions CouponRedemption[]
+}
+
+model CouponRedemption {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  coupon_id   String   @db.Uuid
+  user_id     String   @db.Uuid
+  order_id    String   @db.Uuid
+  redeemed_at DateTime @default(now())
+
+  coupon Coupon @relation(fields: [coupon_id], references: [id])
+  user   User   @relation(fields: [user_id], references: [id])
+  order  Order  @relation(fields: [order_id], references: [id])
+}
+
+model Review {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id           String    @db.Uuid
+  user_id              String    @db.Uuid
+  order_id             String?   @db.Uuid
+  rating               Int
+  title                String?
+  body                 String?
+  images               Json?
+  helpful_count        Int       @default(0)
+  is_verified_purchase Boolean   @default(false)
+  created_at           DateTime  @default(now())
+  deleted_at           DateTime?
+
+  product       Product             @relation(fields: [product_id], references: [id])
+  user          User                @relation(fields: [user_id], references: [id])
+  order         Order?              @relation(fields: [order_id], references: [id])
+  helpful_votes ReviewHelpfulVote[]
+}
+
+model ReviewHelpfulVote {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  review_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  created_at DateTime @default(now())
+
+  review Review @relation(fields: [review_id], references: [id])
+  user   User   @relation(fields: [user_id], references: [id])
+
+  @@unique([review_id, user_id])
+}
+
+model Wishlist {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  product_id String   @db.Uuid
+  created_at DateTime @default(now())
+
+  user    User    @relation(fields: [user_id], references: [id])
+  product Product @relation(fields: [product_id], references: [id])
+
+  @@unique([user_id, product_id])
+}
+
+model Subscription {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id            String             @db.Uuid
+  product_id         String             @db.Uuid
+  frequency          SubscriptionFreq
+  next_delivery_date DateTime
+  status             SubscriptionStatus @default(active)
+  created_at         DateTime           @default(now())
+
+  user    User    @relation(fields: [user_id], references: [id])
+  product Product @relation(fields: [product_id], references: [id])
+}
+
+model PantryItem {
+  id                     String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  household_id           String      @db.Uuid
+  product_id             String?     @db.Uuid
+  custom_name            String?
+  current_level          PantryLevel @default(full)
+  consumption_rate_days  Int?
+  updated_at             DateTime    @updatedAt
+
+  household Household @relation(fields: [household_id], references: [id])
+  product   Product?  @relation(fields: [product_id], references: [id])
+}
+
+model Recipe {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title              String
+  slug               String       @unique
+  source             RecipeSource
+  author_id          String?      @db.Uuid
+  ingredients        Json?
+  steps              Json?
+  nutrition          Json?
+  cook_time_minutes  Int?
+  diet_tags          Json?
+  embedding          Unsupported("vector(1536)")?
+  created_at         DateTime     @default(now())
+
+  author User? @relation(fields: [author_id], references: [id])
+}
+
+model MealPlan {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  household_id    String   @db.Uuid
+  week_start_date DateTime
+  entries         Json?
+  created_at      DateTime @default(now())
+
+  household Household @relation(fields: [household_id], references: [id])
+}
+
+model AIConversation {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  created_at DateTime @default(now())
+
+  user     User        @relation(fields: [user_id], references: [id])
+  messages AIMessage[]
+}
+
+model AIMessage {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id String     @db.Uuid
+  role            AIChatRole
+  content         String
+  tool_calls      Json?
+  created_at      DateTime   @default(now())
+
+  conversation AIConversation @relation(fields: [conversation_id], references: [id])
+}
+
+model LoyaltyAccount {
+  id                   String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id              String      @unique @db.Uuid
+  tier                 LoyaltyTier @default(sprout)
+  trailing_12mo_spend  Decimal     @db.Decimal(10, 2)
+  streak_count         Int         @default(0)
+  last_login_date      DateTime?
+
+  user User @relation(fields: [user_id], references: [id])
+}
+
+model ReferralCode {
+  id      String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id String @db.Uuid
+  code    String @unique
+
+  user User @relation(fields: [user_id], references: [id])
+}
+
+model Referral {
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  referrer_id        String         @db.Uuid
+  referred_user_id   String         @db.Uuid
+  status             ReferralStatus @default(invited)
+  reward_credited_at DateTime?
+  created_at         DateTime       @default(now())
+
+  referrer      User @relation("ReferralsMade", fields: [referrer_id], references: [id])
+  referred_user User @relation("ReferralsReceived", fields: [referred_user_id], references: [id])
+}
+
+model DeliveryPartner {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String         @unique @db.Uuid
+  vehicle_type     String?
+  status           DeliveryStatus @default(offline)
+  current_lat      Float?
+  current_lng      Float?
+  last_location_at DateTime?
+
+  user            User            @relation(fields: [user_id], references: [id])
+  orders          Order[]
+  delivery_offers DeliveryOffer[]
+}
+
+model DeliveryOffer {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id            String              @db.Uuid
+  delivery_partner_id String              @db.Uuid
+  status              DeliveryOfferStatus @default(offered)
+  expires_at          DateTime
+
+  order            Order           @relation(fields: [order_id], references: [id])
+  delivery_partner DeliveryPartner @relation(fields: [delivery_partner_id], references: [id])
+}
+
+model BlogPost {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title           String
+  slug            String    @unique
+  body            String
+  cover_image_url String?
+  tags            Json?
+  published_at    DateTime?
+}
+
+model ForumThread {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  category   String
+  title      String
+  author_id  String   @db.Uuid
+  created_at DateTime @default(now())
+
+  author  User         @relation(fields: [author_id], references: [id])
+  replies ForumReply[]
+}
+
+model ForumReply {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  thread_id  String   @db.Uuid
+  author_id  String   @db.Uuid
+  body       String
+  upvotes    Int      @default(0)
+  created_at DateTime @default(now())
+
+  thread ForumThread @relation(fields: [thread_id], references: [id])
+  author User        @relation(fields: [author_id], references: [id])
+}
+
+model AdminUser {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String    @unique @db.Uuid
+  role        AdminRole
+  permissions Json?
+
+  user User @relation(fields: [user_id], references: [id])
+}
+
+model AuditLog {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actor_id    String?  @db.Uuid
+  action      String
+  target_type String
+  target_id   String
+  metadata    Json?
+  created_at  DateTime @default(now())
+
+  actor User? @relation("ActorLogs", fields: [actor_id], references: [id])
+}

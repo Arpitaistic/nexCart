@@ -1,23 +1,27 @@
 version: '3.8'
 services:
-  mongodb:
-    image: mongo:latest
-    container_name: nexcart-mongodb
+  postgres:
+    image: ankane/pgvector:latest
+    container_name: nexcart-postgres
+    environment:
+      POSTGRES_USER: nexcart_user
+      POSTGRES_PASSWORD: nexcart_password
+      POSTGRES_DB: nexcart_db
     ports:
-      - '27017:27017'
+      - "5432:5432"
     volumes:
-      - mongodb_data:/data/db
+      - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
 
   redis:
     image: redis:alpine
     container_name: nexcart-redis
     ports:
-      - '6379:6379'
+      - "6379:6379"
     volumes:
       - redis_data:/data
     restart: unless-stopped
 
 volumes:
-  mongodb_data:
+  postgres_data:
   redis_data:

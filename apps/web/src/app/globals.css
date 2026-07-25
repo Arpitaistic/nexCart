@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import '../styles/tokens.css';
+
+@layer base {
+  body {
+    background-color: var(--nc-neutral-50);
+    color: var(--nc-neutral-800);
+    font-family: theme('fontFamily.sans');
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Dark theme overrides at body level */
+  [data-theme="dark"] body {
+    background-color: var(--nc-dark-bg-base);
+    color: var(--nc-dark-text-primary);
+  }
+}
